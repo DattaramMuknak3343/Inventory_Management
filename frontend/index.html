@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inventory Management</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="nav-content">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <path d="M3 9h18M9 21V9"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>InventoryHub</h1>
+          <span>Manage Your Stock</span>
+        </div>
+      </div>
+      <div class="nav-actions">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/>
+            <path d="m21 21-4.35-4.35"/>
+          </svg>
+          <input type="text" id="searchInput" placeholder="Search products..." onkeyup="searchProducts()">
+        </div>
+        <button class="refresh-btn" onclick="loadProducts()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/>
+          </svg>
+          Refresh
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    
+    <!-- Stats Cards with Charts -->
+    <div class="stats-grid">
+      <div class="stat-card purple">
+        <div class="stat-header">
+          <span class="stat-icon">📦</span>
+          <span class="stat-title">Products</span>
+        </div>
+        <div class="stat-value" id="totalProducts">0</div>
+        <div class="stat-change">Total in inventory</div>
+        <div class="mini-chart">
+          <div class="chart-bar" style="height: 40%"></div>
+          <div class="chart-bar" style="height: 65%"></div>
+          <div class="chart-bar" style="height: 85%"></div>
+          <div class="chart-bar" style="height: 55%"></div>
+          <div class="chart-bar" style="height: 90%"></div>
+          <div class="chart-bar" style="height: 70%"></div>
+        </div>
+      </div>
+
+      <div class="stat-card blue">
+        <div class="stat-header">
+          <span class="stat-icon">📊</span>
+          <span class="stat-title">Stock Units</span>
+        </div>
+        <div class="stat-value" id="totalStock">0</div>
+        <div class="stat-change">Available quantity</div>
+        <div class="progress-ring">
+          <svg class="progress-ring-svg">
+            <circle class="progress-ring-circle" cx="25" cy="25" r="20"></circle>
+            <circle class="progress-ring-circle-fill" cx="25" cy="25" r="20"></circle>
+          </svg>
+          <span class="progress-percentage">75%</span>
+        </div>
+      </div>
+
+      <div class="stat-card green">
+        <div class="stat-header">
+          <span class="stat-icon">📈</span>
+          <span class="stat-title">Increased</span>
+        </div>
+        <div class="stat-value" id="totalIncreased">0</div>
+        <div class="stat-change">Total additions</div>
+        <div class="trend-indicator up">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
+            <polyline points="17 6 23 6 23 12"/>
+          </svg>
+          <span>+15.3%</span>
+        </div>
+      </div>
+
+      <div class="stat-card red">
+        <div class="stat-header">
+          <span class="stat-icon">📉</span>
+          <span class="stat-title">Decreased</span>
+        </div>
+        <div class="stat-value" id="totalDecreased">0</div>
+        <div class="stat-change">Total reductions</div>
+        <div class="trend-indicator down">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/>
+            <polyline points="17 18 23 18 23 12"/>
+          </svg>
+          <span>-8.7%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-layout">
+      
+      <!-- Left Column -->
+      <div class="left-column">
+        <!-- Add Product Section -->
+        <section class="card">
+          <div class="card-header">
+            <h2>➕ Add New Product</h2>
+            <p>Fill the form to add product to inventory</p>
+          </div>
+          <form id="createForm" class="product-form">
+            <div class="form-field">
+              <label for="name">Product Name</label>
+              <input 
+                type="text" 
+                id="name" 
+                placeholder="e.g., Wireless Mouse" 
+                required
+              >
+            </div>
+
+            <div class="form-field">
+              <label for="sku">SKU Code</label>
+              <input 
+                type="text" 
+                id="sku" 
+                placeholder="e.g., WM-001" 
+                required
+              >
+            </div>
+
+            <div class="form-field">
+              <label for="initialStock">Initial Stock</label>
+              <input 
+                type="number" 
+                id="initialStock" 
+                placeholder="e.g., 100" 
+                min="0" 
+                required
+              >
+            </div>
+
+            <button type="submit" class="submit-btn">
+              <span class="btn-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"/>
+                  <path d="M12 8v8m-4-4h8"/>
+                </svg>
+              </span>
+              <span class="btn-text">Create Product</span>
+              <span class="btn-shine"></span>
+            </button>
+          </form>
+        </section>
+
+        <!-- Recent Activity -->
+        <section class="card">
+          <div class="card-header">
+            <h2>🕒 Recent Activity</h2>
+            <p>Last 5 transactions</p>
+          </div>
+          <div id="recentActivity" class="recent-activity-list">
+            <div class="empty-message small">
+              <p>No recent activity</p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Column: Products List -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2>📦 Product Inventory</h2>
+            <p>Manage your inventory items</p>
+          </div>
+          <div class="filter-buttons">
+            <button class="filter-btn active" onclick="filterProducts('all')">All</button>
+            <button class="filter-btn" onclick="filterProducts('low')">Low Stock</button>
+            <button class="filter-btn" onclick="filterProducts('out')">Out of Stock</button>
+          </div>
+        </div>
+        <div id="productsList" class="products-list">
+          <div class="loading-state">
+            <div class="spinner"></div>
+            <p>Loading products...</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Enhanced Transactions Panel -->
+    <section class="card transactions-card">
+      <div class="card-header">
+        <div>
+          <h2>📊 Transaction History</h2>
+          <span id="productName" class="product-tag"></span>
+        </div>
+        <div class="transaction-filters">
+          <button class="filter-btn small active" onclick="filterTransactions('all')">All</button>
+          <button class="filter-btn small" onclick="filterTransactions('increase')">Increases</button>
+          <button class="filter-btn small" onclick="filterTransactions('decrease')">Decreases</button>
+        </div>
+      </div>
+      <div class="transaction-stats-bar" id="transactionStats" style="display: none;">
+        <div class="transaction-stat">
+          <span class="label">Total Transactions</span>
+          <span class="value" id="totalTransactions">0</span>
+        </div>
+        <div class="transaction-stat">
+          <span class="label">Total Increased</span>
+          <span class="value green" id="transactionsIncreased">0</span>
+        </div>
+        <div class="transaction-stat">
+          <span class="label">Total Decreased</span>
+          <span class="value red" id="transactionsDecreased">0</span>
+        </div>
+        <div class="transaction-stat">
+          <span class="label">Net Change</span>
+          <span class="value" id="netChange">0</span>
+        </div>
+      </div>
+      <div id="transactions" class="transactions-list">
+        <div class="empty-message">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 11l3 3L22 4"/>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+          </svg>
+          <p>Select a product to view its transaction history</p>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Enhanced Notification Container -->
+  <div id="notificationContainer" class="notification-container"></div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirmModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-icon"></div>
+      <h3 id="modalTitle"></h3>
+      <p id="modalMessage"></p>
+      <div class="modal-actions">
+        <button class="modal-btn cancel" onclick="closeModal()">Cancel</button>
+        <button class="modal-btn confirm" id="modalConfirm">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
